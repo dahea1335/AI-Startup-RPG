@@ -2249,7 +2249,9 @@
         `;
       }
 
-      function render() {
+      function render({ preserveScroll = false } = {}) {
+        const stageTop = preserveScroll ? gameStage.scrollTop : 0;
+        const pageTop = preserveScroll ? window.scrollY : 0;
         updateHeader();
         if (state.step === 'start') renderStart();
         else if (state.step === 'research') renderResearch();
@@ -2263,8 +2265,8 @@
         else if (state.step === 'revision') renderRevision();
         else if (state.step === 'recovery') renderRecovery();
         else if (state.step === 'result') renderResult();
-        gameStage.scrollTop = 0;
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        gameStage.scrollTop = stageTop;
+        window.scrollTo({ top: pageTop, behavior: 'auto' });
       }
 
       function periodComparison(result) {
@@ -2393,16 +2395,16 @@
           if (group === 'eventChoice' ? !currentEvent()?.options.some(o => o.id === key) : !Object.hasOwn(allowed[group] || {}, key)) return;
           const budget = group === 'eventChoice' && state.operation ? eventBudget(state.operation, state.eventId, key) : choiceBudget(state, group, key);
           if (!budget.affordable) return;
-          state[group] = key; saveState(); render(); return;
+          state[group] = key; saveState(); render({ preserveScroll: true }); return;
         }
         const revisionGroup = event.target.closest('[data-revision-group]')?.dataset.revisionGroup;
         if (revisionGroup && state.step === 'revision') {
-          state.revisionDraft = { group: revisionGroup, value: null }; saveState(); render(); return;
+          state.revisionDraft = { group: revisionGroup, value: null }; saveState(); render({ preserveScroll: true }); return;
         }
         const revisionValue = event.target.closest('[data-revision-value]')?.dataset.revisionValue;
         if (revisionValue && state.step === 'revision') {
           const candidate = { group: state.revisionDraft.group, value: revisionValue };
-          if (revisionBudget(state.operation, candidate).affordable) { state.revisionDraft = candidate; saveState(); render(); } return;
+          if (revisionBudget(state.operation, candidate).affordable) { state.revisionDraft = candidate; saveState(); render({ preserveScroll: true }); } return;
         }
         const recovery = event.target.closest('[data-recovery]')?.dataset.recovery;
         if (recovery && state.step === 'recovery') {
